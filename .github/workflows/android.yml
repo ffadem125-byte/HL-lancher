@@ -1,0 +1,53 @@
+
+name: Build HL Launcher APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: |
+          unzip -q HL_Launcher_Android_Starter.zip -d project
+
+      - name: Prepare Android project
+        working-directory: project/hl_launcher_flutter
+        run: flutter create --platforms=android --org com.highlife .
+
+      - name: Get dependencies
+        working-directory: project/hl_launcher_flutter
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: project/hl_launcher_flutter
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HL-Launcher-APK
+          path: project/hl_launcher_flutter/build/app/outputs/flutter-apk/app-release.apk
+          
